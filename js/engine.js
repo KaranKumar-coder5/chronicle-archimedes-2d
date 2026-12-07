@@ -286,8 +286,65 @@
       return movedAny;
     }
 
+    function allCisternsFilled() {
+      if (!state.cisterns.length) return false;
+      for (var i = 0; i < state.cisterns.length; i++) {
+        if (state.cisterns[i].collected < state.cisterns[i].required) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function checkWin() {
+      if (state.status !== 'playing') return false;
+      if (!allCisternsFilled()) return false;
+
+      state.timeBonus = Math.max(0, 500 - Math.floor(state.elapsedSeconds) * 2);
+      state.actionBonus = Math.max(0, 300 - state.actionCount * 3);
+      state.winBonus = state.timeBonus + state.actionBonus;
+      state.score += state.winBonus;
+      state.status = 'won';
+
+      notifyEvent('onWin', {
+        score: state.score,
+        timeBonus: state.timeBonus,
+        actionBonus: state.actionBonus,
+        elapsedSeconds: state.elapsedSeconds,
+        actionCount: state.actionCount,
+        taints: state.inkTaintCount
+      });
+      return true;
+    }
+
     function postStepResolve() {
-      // Extended by cistern collection & ink collision resolution
+      // Water that reaches a cistern cell is absorbed and counted.
+      for (var i = state.parcels.length - 1; i >= 0; i--) {
+        var p = state.parcels[i];
+        var cistern = getCisternAt(p.x, p.y);
+        if (!cistern) continue;
+
+        state.parcels.splice(i, 1);
+        if (cistern.collected < cistern.required) {
+          cistern.collected += 1;
+          cistern.pulseTimer = 0.7;
+          state.parcelsDelivered += 1;
+          state.score += 100;
+          addParticleBurst(p.visualX + 0.5, p.visualY + 0.5, '#3ea8dc', 12);
+          addParticleBurst(p.visualX + 0.5, p.visualY + 0.5, '#ecc56c', 5);
+          setToast(cistern.label + ' filled (' + cistern.collected + '/' + cistern.required + ')', 1.6);
+          notifyEvent('onCollect', {
+            cistern: cistern,
+            collected: cistern.collected,
+            required: cistern.required,
+            score: state.score
+          });
+        }
+      }
+
+      resolveInkTaint();
+      checkWin();
+      checkLose();
     }
 
     function getPumpIntakeCell(pump) {
@@ -451,10 +508,7 @@
       state.inkTaintCount += 1;
       state.score = Math.max(0, state.score - 50);
       addParticleBurst(parcel.visualX + 0.5, parcel.visualY + 0.5, '#4b3158', 10);
-      state.inkZones.some(function (z) {
-        if (z === zone) z.flashTimer = 0.8;
-        return z === zone;
-      });
+      zone.flashTimer = 0.8;
       setToast('Marginalia ink stains the water (+' + penalty + '% overwhelm)!', 2.2);
       notifyEvent('onTaint', { parcel: parcel, zone: zone, penalty: penalty });
       checkLose();
@@ -642,6 +696,10 @@
       settleWaterUnderGravity: settleWaterUnderGravity,
       stepAnimations: stepAnimations,
       update: update,
+      allCisternsFilled: allCisternsFilled,
+      checkWin: checkWin,
+      checkLose: checkLose,
+      getInkZoneAt: getInkZoneAt,
       setToast: setToast
     };
   }
