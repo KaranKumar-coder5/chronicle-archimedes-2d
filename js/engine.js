@@ -175,6 +175,156 @@
       return parcel;
     }
 
+    function getParcelAt(x, y) {
+      for (var i = 0; i < state.parcels.length; i++) {
+        if (state.parcels[i].x === x && state.parcels[i].y === y) {
+          return state.parcels[i];
+        }
+      }
+      return null;
+    }
+
+    function isPassableForWater(x, y) {
+      var type = getCellType(x, y);
+      return type === 'channel' || type === 'spring' || type === 'cistern';
+    }
+
+    function addParticleBurst(x, y, color, count) {
+      var n = count || 8;
+      for (var i = 0; i < n; i++) {
+        var angle = (Math.PI * 2 * i) / n + Math.random() * 0.4;
+        var speed = 0.7 + Math.random() * 1.4;
+        state.particles.push({
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 0.45 + Math.random() * 0.25,
+          maxLife: 0.7,
+          color: color || '#3ea8dc',
+          size: 2.5 + Math.random() * 2.5
+        });
+      }
+    }
+
+    function getRemainingWaterNeeded() {
+      var needed = 0;
+      for (var i = 0; i < state.cisterns.length; i++) {
+        needed += Math.max(0, state.cisterns[i].required - state.cisterns[i].collected);
+      }
+      return needed;
+    }
+
+    function getInPlayWaterCount() {
+      var count = state.parcels.length;
+      for (var i = 0; i < state.pumps.length; i++) {
+        if (state.pumps[i].barrelParcel) count += 1;
+      }
+      return count;
+    }
+
+    function replenishSprings() {
+      if (!state.level || state.status !== 'playing') return;
+      var remainingNeeded = getRemainingWaterNeeded();
+      var inPlay = getInPlayWaterCount();
+      if (inPlay >= remainingNeeded) return;
+
+      for (var i = 0; i < state.level.springs.length; i++) {
+        if (inPlay >= remainingNeeded) break;
+        var sp = state.level.springs[i];
+        if (!getParcelAt(sp.x, sp.y)) {
+          spawnParcelAt(sp.x, sp.y);
+          addParticleBurst(sp.x + 0.5, sp.y + 0.5, '#59b9e8', 6);
+          inPlay += 1;
+        }
+      }
+    }
+
+    function settleWaterUnderGravity() {
+      if (!state.level) return false;
+      var gVec = getGravityVector();
+      var movedAny = false;
+
+      // Sort parcels furthest along gravity vector first so trains pack cleanly
+      state.parcels.sort(function (a, b) {
+        var projA = a.x * gVec.dx + a.y * gVec.dy;
+        var projB = b.x * gVec.dx + b.y * gVec.dy;
+        return projB - projA;
+      });
+
+      var maxSteps = state.level.cols + state.level.rows;
+      for (var i = 0; i < state.parcels.length; i++) {
+        var p = state.parcels[i];
+        for (var step = 0; step < maxSteps; step++) {
+          var nx = p.x + gVec.dx;
+          var ny = p.y + gVec.dy;
+          if (!isPassableForWater(nx, ny)) break;
+          if (getCellType(nx, ny) !== 'cistern' && getParcelAt(nx, ny)) break;
+
+          p.trail.push({ x: p.visualX, y: p.visualY, alpha: 0.7 });
+          if (p.trail.length > 6) p.trail.shift();
+
+          p.x = nx;
+          p.y = ny;
+          movedAny = true;
+
+          if (getCellType(nx, ny) === 'cistern') {
+            break;
+          }
+        }
+      }
+
+      return movedAny;
+    }
+
+    function stepAnimations(dt) {
+      if (state.gravityFlashTimer > 0) {
+        state.gravityFlashTimer = Math.max(0, state.gravityFlashTimer - dt);
+      }
+      if (state.toastTimer > 0) {
+        state.toastTimer = Math.max(0, state.toastTimer - dt);
+        if (state.toastTimer === 0) state.toastMessage = '';
+      }
+
+      var ease = Math.min(1, dt * 13);
+      for (var i = 0; i < state.parcels.length; i++) {
+        var p = state.parcels[i];
+        p.visualX += (p.x - p.visualX) * ease;
+        p.visualY += (p.y - p.visualY) * ease;
+        p.bobPhase += dt * 3.4;
+        for (var t = p.trail.length - 1; t >= 0; t--) {
+          p.trail[t].alpha -= dt * 2.1;
+          if (p.trail[t].alpha <= 0) p.trail.splice(t, 1);
+        }
+      }
+
+      for (var j = 0; j < state.pumps.length; j++) {
+        var pump = state.pumps[j];
+        var targetAngle = pump.dir * (Math.PI / 2);
+        var diff = targetAngle - pump.visualAngle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        pump.visualAngle += diff * Math.min(1, dt * 16);
+        if (pump.spinTimer > 0) {
+          pump.spinTimer = Math.max(0, pump.spinTimer - dt);
+        }
+      }
+
+      for (var c = 0; c < state.cisterns.length; c++) {
+        if (state.cisterns[c].pulseTimer > 0) {
+          state.cisterns[c].pulseTimer = Math.max(0, state.cisterns[c].pulseTimer - dt);
+        }
+      }
+
+      for (var k = state.particles.length - 1; k >= 0; k--) {
+        var pt = state.particles[k];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) state.particles.splice(k, 1);
+      }
+    }
+
     function loadLevel(index) {
       var lvl = Levels.LEVELS[index] || Levels.LEVELS[0];
       state.levelIndex = Levels.LEVELS.indexOf(lvl);
@@ -277,6 +427,11 @@
       getActionsUntilShift: getActionsUntilShift,
       isGravityShiftImminent: isGravityShiftImminent,
       registerValidAction: registerValidAction,
+      getParcelAt: getParcelAt,
+      isPassableForWater: isPassableForWater,
+      replenishSprings: replenishSprings,
+      settleWaterUnderGravity: settleWaterUnderGravity,
+      stepAnimations: stepAnimations,
       setToast: setToast
     };
   }
