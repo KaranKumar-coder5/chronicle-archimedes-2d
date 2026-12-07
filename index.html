@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>G0954: Chronicle Archimedes</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/hud.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div class="manuscript-backdrop" aria-hidden="true"></div>
+
+  <div class="codex-shell">
+    <!-- Illuminated Header & Level Tabs -->
+    <header class="codex-header">
+      <div class="title-block">
+        <div class="seal-emblem" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36">
+            <circle cx="20" cy="20" r="18" fill="#8f241e" stroke="#d4a64a" stroke-width="2.5" />
+            <circle cx="20" cy="20" r="13" fill="none" stroke="#f0d38a" stroke-width="1" stroke-dasharray="2 2" />
+            <path d="M12 25 C15 15, 25 25, 28 15" fill="none" stroke="#f8e7b8" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M12 19 C15 11, 25 21, 28 11" fill="none" stroke="#d4a64a" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <p class="codex-code">CODEX G0954 &middot; NATURE &middot; ARCHIMEDES</p>
+          <h1 class="codex-title">Chronicle Archimedes</h1>
+        </div>
+      </div>
+
+      <nav class="folio-nav" aria-label="Folio Levels">
+        <button id="btn-level-1" class="folio-tab is-active" data-level="0" type="button">
+          Folio I: Tutorial
+        </button>
+        <button id="btn-level-2" class="folio-tab" data-level="1" type="button">
+          Folio II: Dual-Target
+        </button>
+      </nav>
+
+      <div class="system-actions">
+        <button id="btn-mute" class="icon-btn" type="button" title="Toggle Sound" aria-pressed="false">
+          <span id="mute-label">Audio: On</span>
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" title="Pause (P)">
+          Pause <kbd>P</kbd>
+        </button>
+        <button id="btn-restart" class="icon-btn icon-btn-accent" type="button" title="Restart Level (R)">
+          Restart <kbd>R</kbd>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Telemetry HUD -->
+    <section class="hud-bar" aria-label="Game Status">
+      <div class="hud-card hud-score">
+        <span class="hud-label">Score</span>
+        <strong id="hud-score" class="hud-value">0</strong>
+      </div>
+
+      <div class="hud-card hud-timer">
+        <span class="hud-label">Time</span>
+        <strong id="hud-timer" class="hud-value">00:00</strong>
+      </div>
+
+      <div class="hud-card hud-actions">
+        <div class="hud-label-row">
+          <span class="hud-label">Actions</span>
+          <span id="hud-action-total" class="hud-sub">Total: 0</span>
+        </div>
+        <div class="pip-row" id="gravity-pips" aria-label="Actions until next gravity shift">
+          <span class="pip" data-pip="0"></span>
+          <span class="pip" data-pip="1"></span>
+          <span class="pip" data-pip="2"></span>
+          <span class="pip" data-pip="3"></span>
+          <span class="pip" data-pip="4"></span>
+        </div>
+        <span id="hud-shift-countdown" class="hud-shift-note">5 actions to shift</span>
+      </div>
+
+      <div class="hud-card hud-gravity" id="hud-gravity-card">
+        <div class="astrolabe-wrap" aria-hidden="true">
+          <div class="astrolabe-ring">
+            <span class="cardinal c-n">N</span>
+            <span class="cardinal c-e">E</span>
+            <span class="cardinal c-s">S</span>
+            <span class="cardinal c-w">W</span>
+            <div id="gravity-needle" class="astrolabe-needle"></div>
+          </div>
+        </div>
+        <div class="gravity-text">
+          <span class="hud-label">Gravity Pull</span>
+          <strong id="hud-gravity-dir" class="hud-value">DOWN (South)</strong>
+          <span id="hud-gravity-warning" class="gravity-warn-pill" hidden>SHIFT IMMINENT!</span>
+        </div>
+      </div>
+
+      <div class="hud-card hud-cisterns">
+        <span class="hud-label">Cistern Targets</span>
+        <div id="hud-cistern-list" class="cistern-pills"></div>
+      </div>
+
+      <div class="hud-card hud-ink" id="hud-ink-card">
+        <div class="hud-label-row">
+          <span class="hud-label">Marginalia Ink</span>
+          <span id="hud-ink-cycle-badge" class="ink-badge is-dormant">Dormant</span>
+        </div>
+        <div class="ink-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="hud-ink-fill" class="ink-meter-fill"></div>
+        </div>
+        <span id="hud-ink-pct" class="hud-sub">0% overwhelmed</span>
+      </div>
+    </section>
+
+    <!-- Main Workspace: Illuminated Canvas + Controls Sidebar -->
+    <main class="stage-layout">
+      <section class="canvas-column">
+        <!-- Tutorial / Live Guidance Banner -->
+        <div id="guidance-banner" class="guidance-banner" role="status" aria-live="polite">
+          <span class="guidance-sigil" aria-hidden="true">&#9758;</span>
+          <p id="guidance-text">
+            Rotate the Archimedes screw-pump to align its tail with the spring, then press Space/E to lift water.
+          </p>
+        </div>
+
+        <div class="parchment-frame" id="parchment-frame">
+          <canvas id="game-canvas" width="880" height="560" tabindex="0" aria-label="Archimedes Screw-Pump Manuscript Stage"></canvas>
+
+          <!-- Transient Feedback Toast -->
+          <div id="stage-toast" class="stage-toast" hidden></div>
+
+          <!-- Modal Overlay (Pause / Win / Lose / Level Clear) -->
+          <div id="stage-modal" class="stage-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-card">
+              <p id="modal-eyebrow" class="modal-eyebrow">Folio Chronicle</p>
+              <h2 id="modal-title" class="modal-title">Paused</h2>
+              <p id="modal-body" class="modal-body">Study the manuscript channels before resuming.</p>
+              <div id="modal-stats" class="modal-stats"></div>
+              <div class="modal-actions">
+                <button id="modal-primary-btn" class="folio-btn folio-btn-primary" type="button">Resume</button>
+                <button id="modal-secondary-btn" class="folio-btn folio-btn-secondary" type="button">Restart Folio</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Controls, Mobile D-Pad & Codex Rules -->
+      <aside class="controls-column" aria-label="Pump Controls and Instructions">
+        <section class="parchment-panel mechanism-panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Screw-Pump Controls</h2>
+            <span id="selected-pump-badge" class="pump-badge">Pump I &middot; South</span>
+          </div>
+
+          <div class="pump-selector-row">
+            <button id="btn-prev-pump" class="ctrl-btn ctrl-btn-sm" type="button" title="Previous Pump (W / Shift+Tab)">
+              &lsaquo; Prev Pump
+            </button>
+            <button id="btn-next-pump" class="ctrl-btn ctrl-btn-sm" type="button" title="Next Pump (S / Tab)">
+              Next Pump &rsaquo;
+            </button>
+          </div>
+
+          <div class="crank-pad">
+            <button id="btn-rotate-ccw" class="ctrl-btn ctrl-btn-rotate" type="button" title="Rotate Counter-Clockwise (A / Left Arrow)">
+              <span class="btn-glyph">&#8634;</span>
+              <span>Rotate CCW</span>
+              <kbd>A / &larr;</kbd>
+            </button>
+
+            <button id="btn-activate" class="ctrl-btn ctrl-btn-activate" type="button" title="Crank Screw-Pump (Space / E)">
+              <span class="btn-glyph">&#9881;</span>
+              <span id="btn-activate-label">Crank Pump</span>
+              <kbd>Space / E</kbd>
+            </button>
+
+            <button id="btn-rotate-cw" class="ctrl-btn ctrl-btn-rotate" type="button" title="Rotate Clockwise (D / Right Arrow)">
+              <span class="btn-glyph">&#8635;</span>
+              <span>Rotate CW</span>
+              <kbd>D / &rarr;</kbd>
+            </button>
+          </div>
+
+          <p class="pump-barrel-status" id="pump-barrel-status">
+            Helix Chamber: <strong>Empty</strong> (Align tail to water &amp; crank to scoop)
+          </p>
+        </section>
+
+        <section class="parchment-panel codex-notes">
+          <h2 class="panel-title">Archimedes&rsquo; Notes</h2>
+          <ul class="notes-list">
+            <li>
+              <strong>Select:</strong> Click any screw-pump on the parchment or press <kbd>Tab</kbd> / <kbd>W</kbd> / <kbd>S</kbd> (free).
+            </li>
+            <li>
+              <strong>Rotate (<kbd>A</kbd>/<kbd>D</kbd> or <kbd>&larr;</kbd>/<kbd>&rarr;</kbd>):</strong> Turns the screw 90&deg; (1 action). Gold spout = outlet; dark funnel = intake tail.
+            </li>
+            <li>
+              <strong>Activate (<kbd>Space</kbd>/<kbd>E</kbd>):</strong> 1st crank scoops water into the helix; 2nd crank lifts &amp; discharges it out the spout (1 action).
+            </li>
+            <li>
+              <strong>Gravity Shift:</strong> Every <strong>5 valid actions</strong>, gravity rotates <strong>90&deg; clockwise</strong> (Down &rarr; Left &rarr; Up &rarr; Right).
+            </li>
+            <li>
+              <strong>Marginalia Ink:</strong> Glowing ink zones surge on a cycle. Keep water clear of active ink and fill all cisterns before ink reaches 100%!
+            </li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modular Vanilla JS (works seamlessly via file:// and HTTP servers) -->
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/input.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
