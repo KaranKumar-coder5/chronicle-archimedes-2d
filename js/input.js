@@ -17,8 +17,9 @@
       if (ui.isModalOpen()) {
         if (key === 'Escape') {
           ev.preventDefault();
+          // Result modals must stay visible: hiding them would strand the
+          // player on a board the engine has already closed.
           if (engine.state.status === 'paused') controller.togglePause();
-          else ui.hideModal();
         } else if (key === 'Enter') {
           ev.preventDefault();
           ui.clickPrimary();
