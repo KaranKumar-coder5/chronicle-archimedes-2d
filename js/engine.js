@@ -40,7 +40,13 @@
       inkPhaseProgress: 0,
       particles: [],
       toastMessage: '',
-      toastTimer: 0
+      toastTimer: 0,
+      winBonus: 0,
+      timeBonus: 0,
+      actionBonus: 0,
+      parcelsDelivered: 0,
+      inkTaintCount: 0,
+      inkActiveWindow: 0
     };
 
     function notifyEvent(name, payload) {
@@ -420,6 +426,16 @@
       }
     }
 
+    /**
+     * Advances the simulation clock. Only runs while a folio is being played,
+     * so pausing freezes both the stopwatch and every timed hazard.
+     */
+    function update(dt) {
+      if (state.status !== 'playing' || !state.level) return;
+      var step = Math.max(0, Math.min(typeof dt === 'number' ? dt : 0, 0.1));
+      state.elapsedSeconds += step;
+    }
+
     function loadLevel(index) {
       var lvl = Levels.LEVELS[index] || Levels.LEVELS[0];
       state.levelIndex = Levels.LEVELS.indexOf(lvl);
@@ -440,6 +456,12 @@
       state.inkProgress = 0;
       state.inkPhase = 'dormant';
       state.inkPhaseProgress = 0;
+      state.inkActiveWindow = 0;
+      state.inkTaintCount = 0;
+      state.winBonus = 0;
+      state.timeBonus = 0;
+      state.actionBonus = 0;
+      state.parcelsDelivered = 0;
       state.particles = [];
       state.toastMessage = '';
       state.toastTimer = 0;
@@ -531,6 +553,7 @@
       replenishSprings: replenishSprings,
       settleWaterUnderGravity: settleWaterUnderGravity,
       stepAnimations: stepAnimations,
+      update: update,
       setToast: setToast
     };
   }
