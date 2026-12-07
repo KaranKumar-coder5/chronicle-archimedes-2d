@@ -27,6 +27,8 @@
       subtitle: 'Controlled Tutorial',
       description:
         'Master rotation and lifting with a single Archimedes screw-pump before fading marginalia ink begins cycling.',
+      guidance:
+        'Twist the dark funnel onto the spring, crank twice to lift water into the top channel, then time the next crank so gravity carries it west into the cistern.',
       cols: 8,
       rows: 5,
       actionsPerShift: 5,
@@ -85,6 +87,8 @@
       subtitle: 'Complex Dual-Target Challenge',
       description:
         'Route water parcels across split West and East lanes into both cisterns while gravity shifts every fifth action.',
+      guidance:
+        'Raise spring water into the distributor, then crank its spout while gravity pulls West for Cistern A or East for Cistern B. Every rotation and crank is an action.',
       cols: 11,
       rows: 7,
       actionsPerShift: 5,
@@ -100,8 +104,8 @@
       },
       grid: [
         '###########',
-        '#A.#####.B#',
-        '##P..P..P##',
+        '#A.......B#',
+        '#####P#####',
         '#####.#####',
         '#####P#####',
         '#####S#####',
@@ -118,27 +122,11 @@
         },
         {
           id: 'P2',
-          label: 'Pump II (Splitter)',
+          label: 'Pump II (Distributor)',
           roman: 'II',
           x: 5,
           y: 2,
-          initialDir: DIR.DOWN
-        },
-        {
-          id: 'P3',
-          label: 'Pump III (West Lift)',
-          roman: 'III',
-          x: 2,
-          y: 2,
-          initialDir: DIR.UP
-        },
-        {
-          id: 'P4',
-          label: 'Pump IV (East Lift)',
-          roman: 'IV',
-          x: 8,
-          y: 2,
-          initialDir: DIR.DOWN
+          initialDir: DIR.RIGHT
         }
       ],
       springs: [
@@ -161,15 +149,15 @@
         }
       ],
       inkZones: [
-        { x: 4, y: 2, label: 'West Lane Ink Blot' },
-        { x: 6, y: 2, label: 'East Lane Ink Blot' }
+        { x: 3, y: 1, label: 'West Corridor Ink Seal' },
+        { x: 7, y: 1, label: 'East Corridor Ink Seal' }
       ],
       marginaliaNotes: [
-        { x: 0.6, y: 0.58, text: 'Cisterna Occidentalis (II)' },
-        { x: 7.3, y: 0.58, text: 'Cisterna Orientalis (II)' },
-        { x: 1.3, y: 3.9, text: 'Via Sinistra (West Lane)' },
-        { x: 7.2, y: 3.9, text: 'Via Dextra (East Lane)' },
-        { x: 4.1, y: 6.55, text: 'Cave Atramentum (Beware Ink)' }
+        { x: 0.45, y: 0.68, text: 'Cisterna Occidentalis (II)' },
+        { x: 7.5, y: 0.68, text: 'Cisterna Orientalis (II)' },
+        { x: 0.75, y: 4.55, text: 'Via Sinistra' },
+        { x: 6.55, y: 4.55, text: 'Via Dextra' },
+        { x: 3.05, y: 6.55, text: 'Fons Aquae (Spring)' }
       ]
     }
   ];
