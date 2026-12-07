@@ -1,0 +1,13 @@
+{
+  "name": "chronicle-archimedes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chronicle Archimedes - a parchment-styled grid puzzle about routing spring water through screw-pumps while gravity shifts and marginalia ink spreads.",
+  "scripts": {
+    "test": "node --test tests/engine.test.js tests/levels.test.js tests/structure.test.js",
+    "serve": "python -m http.server 8099"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
