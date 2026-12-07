@@ -221,6 +221,44 @@
       return state.status;
     }
 
+    function getGravityDirection() {
+      return GRAVITY_ORDER[state.gravityIndex];
+    }
+
+    function getGravityVector() {
+      return DIR_VECTORS[getGravityDirection()];
+    }
+
+    function getActionsUntilShift() {
+      var perShift = state.level ? state.level.actionsPerShift : 5;
+      var mod = state.actionCount % perShift;
+      return perShift - mod;
+    }
+
+    function isGravityShiftImminent() {
+      return getActionsUntilShift() === 1;
+    }
+
+    function registerValidAction() {
+      var perShift = state.level ? state.level.actionsPerShift : 5;
+      state.actionCount += 1;
+      if (state.actionCount > 0 && state.actionCount % perShift === 0) {
+        state.gravityIndex = (state.gravityIndex + 1) % GRAVITY_ORDER.length;
+        state.gravityTurns += 1;
+        state.gravityFlashTimer = 0.9;
+        var vec = getGravityVector();
+        setToast('Gravity shifted 90° CW -> ' + vec.name + ' (' + vec.cardinal + ')', 2.2);
+        notifyEvent('onGravityShift', {
+          gravityIndex: state.gravityIndex,
+          direction: getGravityDirection(),
+          vector: vec,
+          actionCount: state.actionCount
+        });
+        return true;
+      }
+      return false;
+    }
+
     loadLevel(0);
 
     return {
@@ -234,6 +272,11 @@
       getSelectedPump: getSelectedPump,
       selectPumpById: selectPumpById,
       cyclePumpSelection: cyclePumpSelection,
+      getGravityDirection: getGravityDirection,
+      getGravityVector: getGravityVector,
+      getActionsUntilShift: getActionsUntilShift,
+      isGravityShiftImminent: isGravityShiftImminent,
+      registerValidAction: registerValidAction,
       setToast: setToast
     };
   }
