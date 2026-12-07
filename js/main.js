@@ -124,4 +124,7 @@
       controller.togglePause();
     }
   });
+
+  // Exposed for debugging and browser-based smoke tests.
+  root.ChronicleGame = { engine: engine, controller: controller, renderer: renderer, ui: ui };
 })(typeof window !== 'undefined' ? window : globalThis);
