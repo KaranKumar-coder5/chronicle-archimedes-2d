@@ -277,6 +277,101 @@
       return movedAny;
     }
 
+    function postStepResolve() {
+      // Extended by cistern collection & ink collision resolution
+    }
+
+    function getPumpIntakeCell(pump) {
+      var v = DIR_VECTORS[pump.dir];
+      return { x: pump.x - v.dx, y: pump.y - v.dy };
+    }
+
+    function getPumpOutletCell(pump) {
+      var v = DIR_VECTORS[pump.dir];
+      return { x: pump.x + v.dx, y: pump.y + v.dy };
+    }
+
+    function rotateSelectedPump(delta) {
+      if (state.status !== 'playing') return { ok: false, reason: 'not_playing' };
+      var pump = getSelectedPump();
+      if (!pump) return { ok: false, reason: 'no_pump' };
+
+      pump.dir = (pump.dir + delta + 4) % 4;
+      pump.spinTimer = 0.22;
+      var shifted = registerValidAction();
+      settleWaterUnderGravity();
+      postStepResolve();
+      replenishSprings();
+
+      notifyEvent('onPumpRotate', { pump: pump, shifted: shifted });
+      return { ok: true, pump: pump, shifted: shifted };
+    }
+
+    function activateSelectedPump() {
+      if (state.status !== 'playing') return { ok: false, reason: 'not_playing' };
+      var pump = getSelectedPump();
+      if (!pump) return { ok: false, reason: 'no_pump' };
+
+      if (!pump.barrelParcel) {
+        var intake = getPumpIntakeCell(pump);
+        var parcel = getParcelAt(intake.x, intake.y);
+        if (!parcel) {
+          setToast('Intake dry — rotate dark funnel toward water!', 1.8);
+          notifyEvent('onInvalidAction', { reason: 'dry', pump: pump });
+          return { ok: false, reason: 'dry' };
+        }
+
+        // Scoop water into the screw barrel
+        var idx = state.parcels.indexOf(parcel);
+        if (idx !== -1) state.parcels.splice(idx, 1);
+        parcel.x = pump.x;
+        parcel.y = pump.y;
+        pump.barrelParcel = parcel;
+        pump.spinTimer = 0.55;
+        addParticleBurst(intake.x + 0.5, intake.y + 0.5, '#3ea8dc', 8);
+
+        var shiftedScoop = registerValidAction();
+        settleWaterUnderGravity();
+        postStepResolve();
+        replenishSprings();
+
+        notifyEvent('onPumpActivate', { mode: 'scoop', pump: pump, shifted: shiftedScoop });
+        return { ok: true, mode: 'scoop', pump: pump, shifted: shiftedScoop };
+      }
+
+      // Discharge water out of the screw spout
+      var outlet = getPumpOutletCell(pump);
+      if (!isPassableForWater(outlet.x, outlet.y)) {
+        setToast('Spout blocked — rotate gold spout toward open channel!', 1.8);
+        notifyEvent('onInvalidAction', { reason: 'blocked_wall', pump: pump });
+        return { ok: false, reason: 'blocked_wall' };
+      }
+      if (getCellType(outlet.x, outlet.y) !== 'cistern' && getParcelAt(outlet.x, outlet.y)) {
+        setToast('Outlet channel occupied — clear water ahead first!', 1.8);
+        notifyEvent('onInvalidAction', { reason: 'blocked_water', pump: pump });
+        return { ok: false, reason: 'blocked_water' };
+      }
+
+      var outParcel = pump.barrelParcel;
+      pump.barrelParcel = null;
+      outParcel.visualX = pump.x;
+      outParcel.visualY = pump.y;
+      outParcel.x = outlet.x;
+      outParcel.y = outlet.y;
+      outParcel.trail = [];
+      state.parcels.push(outParcel);
+      pump.spinTimer = 0.55;
+      addParticleBurst(outlet.x + 0.5, outlet.y + 0.5, '#5cc3f2', 10);
+
+      var shiftedDischarge = registerValidAction();
+      settleWaterUnderGravity();
+      postStepResolve();
+      replenishSprings();
+
+      notifyEvent('onPumpActivate', { mode: 'discharge', pump: pump, shifted: shiftedDischarge });
+      return { ok: true, mode: 'discharge', pump: pump, shifted: shiftedDischarge };
+    }
+
     function stepAnimations(dt) {
       if (state.gravityFlashTimer > 0) {
         state.gravityFlashTimer = Math.max(0, state.gravityFlashTimer - dt);
@@ -429,6 +524,10 @@
       registerValidAction: registerValidAction,
       getParcelAt: getParcelAt,
       isPassableForWater: isPassableForWater,
+      getPumpIntakeCell: getPumpIntakeCell,
+      getPumpOutletCell: getPumpOutletCell,
+      rotateSelectedPump: rotateSelectedPump,
+      activateSelectedPump: activateSelectedPump,
       replenishSprings: replenishSprings,
       settleWaterUnderGravity: settleWaterUnderGravity,
       stepAnimations: stepAnimations,
