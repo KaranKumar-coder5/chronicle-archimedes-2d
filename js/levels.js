@@ -77,6 +77,100 @@
         { x: 5.1, y: 4.55, text: 'Fons Aquae (Spring)' },
         { x: 0.8, y: 2.75, text: 'Gravitas mutatur post V actus' }
       ]
+    },
+    {
+      id: 'folio-2',
+      number: 2,
+      title: 'Folio II: The Bifurcated Aqueduct',
+      subtitle: 'Complex Dual-Target Challenge',
+      description:
+        'Route water parcels across split West and East lanes into both cisterns while gravity shifts every fifth action.',
+      cols: 11,
+      rows: 7,
+      actionsPerShift: 5,
+      initialGravityIndex: 0, // DOWN
+      inkGraceSeconds: 6,
+      inkTotalSeconds: 95,
+      inkTaintPenaltyPct: 16,
+      inkCycle: {
+        dormant: 7.5,
+        warning: 3.5,
+        active: 3.0,
+        fading: 1.5
+      },
+      grid: [
+        '###########',
+        '#A.#####.B#',
+        '##P..P..P##',
+        '#####.#####',
+        '#####P#####',
+        '#####S#####',
+        '###########'
+      ],
+      pumps: [
+        {
+          id: 'P1',
+          label: 'Pump I (Lower Lift)',
+          roman: 'I',
+          x: 5,
+          y: 4,
+          initialDir: DIR.RIGHT
+        },
+        {
+          id: 'P2',
+          label: 'Pump II (Splitter)',
+          roman: 'II',
+          x: 5,
+          y: 2,
+          initialDir: DIR.DOWN
+        },
+        {
+          id: 'P3',
+          label: 'Pump III (West Lift)',
+          roman: 'III',
+          x: 2,
+          y: 2,
+          initialDir: DIR.UP
+        },
+        {
+          id: 'P4',
+          label: 'Pump IV (East Lift)',
+          roman: 'IV',
+          x: 8,
+          y: 2,
+          initialDir: DIR.DOWN
+        }
+      ],
+      springs: [
+        { id: 'S1', x: 5, y: 5 }
+      ],
+      cisterns: [
+        {
+          id: 'A',
+          label: 'West Cistern A',
+          x: 1,
+          y: 1,
+          required: 2
+        },
+        {
+          id: 'B',
+          label: 'East Cistern B',
+          x: 9,
+          y: 1,
+          required: 2
+        }
+      ],
+      inkZones: [
+        { x: 4, y: 2, label: 'West Lane Ink Blot' },
+        { x: 6, y: 2, label: 'East Lane Ink Blot' }
+      ],
+      marginaliaNotes: [
+        { x: 0.6, y: 0.58, text: 'Cisterna Occidentalis (II)' },
+        { x: 7.3, y: 0.58, text: 'Cisterna Orientalis (II)' },
+        { x: 1.3, y: 3.9, text: 'Via Sinistra (West Lane)' },
+        { x: 7.2, y: 3.9, text: 'Via Dextra (East Lane)' },
+        { x: 4.1, y: 6.55, text: 'Cave Atramentum (Beware Ink)' }
+      ]
     }
   ];
 
