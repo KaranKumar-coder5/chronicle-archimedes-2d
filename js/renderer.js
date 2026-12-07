@@ -166,6 +166,19 @@
             ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)';
             ctx.lineWidth = 1;
             ctx.strokeRect(r.px + 0.5, r.py + 0.5, cell - 1, cell - 1);
+
+            // Masonry seams so the wall reads as stone rather than void.
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.16)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(r.px + 2, r.py + cell * 0.5);
+            ctx.lineTo(r.px + cell - 2, r.py + cell * 0.5);
+            ctx.moveTo(r.px + cell * 0.35, r.py + 2);
+            ctx.lineTo(r.px + cell * 0.35, r.py + cell * 0.5);
+            ctx.moveTo(r.px + cell * 0.7, r.py + cell * 0.5);
+            ctx.lineTo(r.px + cell * 0.7, r.py + cell - 2);
+            ctx.stroke();
+
             ctx.strokeStyle = 'rgba(214, 166, 90, 0.16)';
             ctx.beginPath();
             ctx.moveTo(r.px + 2, r.py + 2);
