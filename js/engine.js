@@ -9,6 +9,7 @@
   var DIR = Levels.DIR;
   var DIR_VECTORS = Levels.DIR_VECTORS;
   var GRAVITY_ORDER = Levels.GRAVITY_ORDER;
+  var INK_PHASES = ['dormant', 'warning', 'active', 'fading'];
 
   /**
    * Creates a fresh, deterministic game engine instance.
@@ -96,7 +97,8 @@
           x: z.x,
           y: z.y,
           label: z.label,
-          intensity: 0
+          intensity: 0,
+          flashTimer: 0
         };
       });
     }
@@ -175,7 +177,8 @@
         visualX: x,
         visualY: y,
         bobPhase: Math.random() * Math.PI * 2,
-        trail: []
+        trail: [],
+        taintWindow: -1
       };
       state.parcels.push(parcel);
       return parcel;
@@ -417,6 +420,12 @@
         }
       }
 
+      for (var iz = 0; iz < state.inkZones.length; iz++) {
+        if (state.inkZones[iz].flashTimer > 0) {
+          state.inkZones[iz].flashTimer = Math.max(0, state.inkZones[iz].flashTimer - dt);
+        }
+      }
+
       for (var k = state.particles.length - 1; k >= 0; k--) {
         var pt = state.particles[k];
         pt.x += pt.vx * dt;
@@ -424,6 +433,82 @@
         pt.life -= dt;
         if (pt.life <= 0) state.particles.splice(k, 1);
       }
+    }
+
+    function getInkZoneAt(x, y) {
+      for (var i = 0; i < state.inkZones.length; i++) {
+        if (state.inkZones[i].x === x && state.inkZones[i].y === y) {
+          return state.inkZones[i];
+        }
+      }
+      return null;
+    }
+
+    function applyInkTaint(parcel, zone) {
+      var penalty = state.level ? state.level.inkTaintPenaltyPct : 15;
+      parcel.taintWindow = state.inkActiveWindow;
+      state.inkProgress = Math.min(100, state.inkProgress + penalty);
+      state.inkTaintCount += 1;
+      state.score = Math.max(0, state.score - 50);
+      addParticleBurst(parcel.visualX + 0.5, parcel.visualY + 0.5, '#4b3158', 10);
+      state.inkZones.some(function (z) {
+        if (z === zone) z.flashTimer = 0.8;
+        return z === zone;
+      });
+      setToast('Marginalia ink stains the water (+' + penalty + '% overwhelm)!', 2.2);
+      notifyEvent('onTaint', { parcel: parcel, zone: zone, penalty: penalty });
+      checkLose();
+    }
+
+    /**
+     * A parcel that spends time inside a glowing blot during the ACTIVE phase
+     * is stained once per surge. Stationary water can be stained, and so can
+     * water sliding through the blot, so the cycle must be timed.
+     */
+    function resolveInkTaint() {
+      if (state.status !== 'playing' || state.inkPhase !== 'active') return;
+      for (var i = 0; i < state.parcels.length; i++) {
+        var p = state.parcels[i];
+        var zone = getInkZoneAt(p.x, p.y);
+        if (zone && p.taintWindow !== state.inkActiveWindow) {
+          applyInkTaint(p, zone);
+        }
+      }
+    }
+
+    function updateInk(dt) {
+      var lvl = state.level;
+      var cycle = lvl.inkCycle;
+      var grace = lvl.inkGraceSeconds || 0;
+
+      if (state.elapsedSeconds > grace) {
+        var rate = 100 / Math.max(1, lvl.inkTotalSeconds || 120);
+        var surge = state.inkPhase === 'active' ? 1.5 : 1;
+        state.inkProgress = Math.min(100, state.inkProgress + rate * surge * dt);
+      }
+
+      state.inkPhaseProgress += dt;
+      var duration = cycle[state.inkPhase] || 1;
+      while (state.inkPhaseProgress >= duration) {
+        state.inkPhaseProgress -= duration;
+        var idx = INK_PHASES.indexOf(state.inkPhase);
+        state.inkPhase = INK_PHASES[(idx + 1) % INK_PHASES.length];
+        if (state.inkPhase === 'active') {
+          state.inkActiveWindow += 1;
+        }
+        notifyEvent('onInkPhase', { phase: state.inkPhase });
+        duration = cycle[state.inkPhase] || 1;
+      }
+    }
+
+    function checkLose() {
+      if (state.status !== 'playing') return false;
+      if (state.inkProgress < 100) return false;
+      state.inkProgress = 100;
+      state.status = 'lost';
+      state.loseReason = 'ink';
+      notifyEvent('onLose', { reason: 'ink', score: state.score });
+      return true;
     }
 
     /**
@@ -434,6 +519,9 @@
       if (state.status !== 'playing' || !state.level) return;
       var step = Math.max(0, Math.min(typeof dt === 'number' ? dt : 0, 0.1));
       state.elapsedSeconds += step;
+      updateInk(step);
+      resolveInkTaint();
+      checkLose();
     }
 
     function loadLevel(index) {
