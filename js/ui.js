@@ -106,6 +106,7 @@
       }
       for (var i = 0; i < cisterns.length; i += 1) {
         var node = pillEls[i];
+        var cistern = cisterns[i];
         if (!node) continue;
         var full = cistern.collected >= cistern.required;
         node.textContent = cistern.id + ' ' + cistern.collected + '/' + cistern.required;
@@ -157,9 +158,15 @@
       if (els.needle) {
         els.needle.style.transform = 'rotate(' + state.gravityIndex * 90 + 'deg)';
       }
-      els.gravityWarn.hidden = !imminent;
-      if (imminent) els.gravityCard.classList.add('is-warning');
-      else els.gravityCard.classList.remove('is-warning');
+      if (imminent) {
+        els.gravityWarn.hidden = false;
+        els.gravityWarn.classList.add('is-visible');
+        els.gravityCard.classList.add('is-warning');
+      } else {
+        els.gravityWarn.hidden = true;
+        els.gravityWarn.classList.remove('is-visible');
+        els.gravityCard.classList.remove('is-warning');
+      }
 
       syncCisternPills(state.cisterns);
 

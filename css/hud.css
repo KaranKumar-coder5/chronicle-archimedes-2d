@@ -156,7 +156,7 @@
 }
 
 .gravity-warn-pill {
-  display: inline-block;
+  display: none;
   align-self: flex-start;
   padding: 1px 6px;
   border-radius: 4px;
@@ -166,6 +166,10 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   animation: pulse-warn 0.7s infinite alternate;
+}
+
+.gravity-warn-pill.is-visible {
+  display: inline-block;
 }
 
 /* Cistern Pills */
