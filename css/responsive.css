@@ -1,0 +1,220 @@
+/* Responsive layout: keep the manuscript stage readable from desktop to phone. */
+@media (max-width: 1180px) {
+  .stage-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .controls-column {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    align-items: start;
+  }
+
+  .hud-bar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 880px) {
+  .codex-shell {
+    padding: 10px 10px 18px;
+  }
+
+  .codex-header {
+    align-items: flex-start;
+  }
+
+  .title-block {
+    flex: 1 1 100%;
+  }
+
+  .folio-nav {
+    flex: 1 1 auto;
+  }
+
+  .system-actions {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+
+  .hud-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hud-gravity {
+    grid-column: span 2;
+  }
+
+  .controls-column {
+    grid-template-columns: 1fr;
+  }
+
+  .stage-modal {
+    inset: 5px;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  .codex-shell {
+    gap: 9px;
+    padding: 8px 8px 16px;
+  }
+
+  .codex-title {
+    font-size: 1.16rem;
+  }
+
+  .codex-code {
+    font-size: 0.6rem;
+  }
+
+  .seal-emblem svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .folio-nav {
+    width: 100%;
+  }
+
+  .folio-tab {
+    flex: 1;
+    padding: 8px 6px;
+    font-size: 0.78rem;
+  }
+
+  .system-actions {
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .icon-btn {
+    padding: 8px 9px;
+    font-size: 0.78rem;
+  }
+
+  .hud-bar {
+    gap: 7px;
+  }
+
+  .hud-card {
+    padding: 7px 9px;
+  }
+
+  .hud-value {
+    font-size: 1rem;
+  }
+
+  .hud-cisterns,
+  .hud-ink {
+    grid-column: span 2;
+  }
+
+  .parchment-frame {
+    padding: 5px;
+  }
+
+  .guidance-banner {
+    padding: 8px 10px;
+  }
+
+  #guidance-text {
+    font-size: 0.8rem;
+  }
+
+  .controls-column {
+    gap: 9px;
+  }
+
+  .pump-selector-row {
+    grid-template-columns: 1fr;
+  }
+
+  .crank-pad {
+    grid-template-columns: 1fr;
+  }
+
+  .ctrl-btn {
+    flex-direction: row;
+    gap: 10px;
+    min-height: 50px;
+    padding: 12px 10px;
+  }
+
+  .ctrl-btn .btn-glyph {
+    font-size: 1.15rem;
+  }
+
+  .notes-list {
+    font-size: 0.8rem;
+  }
+
+  .modal-card {
+    padding: 18px 16px;
+  }
+
+  .modal-title {
+    font-size: 1.32rem;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+  }
+
+  .folio-btn {
+    width: 100%;
+  }
+
+  .stage-toast {
+    max-width: 92%;
+    text-align: center;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .hud-score,
+  .hud-timer {
+    grid-column: span 1;
+  }
+
+  .hud-actions,
+  .hud-cisterns,
+  .hud-ink {
+    grid-column: span 2;
+  }
+
+  .pip {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@media (pointer: coarse) {
+  .ctrl-btn,
+  .icon-btn,
+  .folio-btn,
+  .folio-tab {
+    min-height: 44px;
+  }
+
+  #game-canvas {
+    cursor: default;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .astrolabe-needle,
+  .pip,
+  .ink-meter-fill {
+    transition: none;
+  }
+
+  .gravity-warn-pill,
+  .ink-badge.is-active,
+  .pip.is-imminent {
+    animation: none;
+  }
+}
