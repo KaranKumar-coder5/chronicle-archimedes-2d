@@ -28,7 +28,7 @@
       description:
         'Master rotation and lifting with a single Archimedes screw-pump before fading marginalia ink begins cycling.',
       guidance:
-        'Twist the dark funnel onto the spring, crank twice to lift water into the top channel, then time the next crank so gravity carries it west into the cistern.',
+        'Twist the dark funnel onto the spring, then crank twice to lift water into the top channel. Every fifth action turns gravity clockwise \u2014 time a crank so the shift slides water west into the cistern.',
       cols: 8,
       rows: 5,
       actionsPerShift: 5,
