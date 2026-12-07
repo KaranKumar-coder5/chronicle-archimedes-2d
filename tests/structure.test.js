@@ -93,6 +93,7 @@ test('the HUD exposes every value the render loop writes', () => {
     'hud-cistern-list',
     'hud-ink-fill',
     'hud-ink-pct',
+    'ink-progressbar',
     'hud-ink-cycle-badge',
     'selected-pump-badge',
     'pump-barrel-status',

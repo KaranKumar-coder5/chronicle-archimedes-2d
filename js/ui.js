@@ -41,6 +41,7 @@
       cisternList: byId('hud-cistern-list'),
       inkFill: byId('hud-ink-fill'),
       inkPct: byId('hud-ink-pct'),
+      inkBar: byId('ink-progressbar'),
       inkBadge: byId('hud-ink-cycle-badge'),
       guidance: byId('guidance-text'),
       toast: byId('stage-toast'),
@@ -172,6 +173,7 @@
 
       var pct = Math.min(100, state.inkProgress);
       els.inkFill.style.width = pct.toFixed(1) + '%';
+      if (els.inkBar) els.inkBar.setAttribute('aria-valuenow', String(Math.round(pct)));
       setText(els.inkPct, Math.round(pct) + '% overwhelmed');
       var phase = PHASE_INFO[state.inkPhase] || PHASE_INFO.dormant;
       setText(els.inkBadge, phase.label);
@@ -256,7 +258,7 @@
         els.modalStats.appendChild(chip('Time Bonus', '+' + state.timeBonus));
         els.modalStats.appendChild(chip('Action Bonus', '+' + state.actionBonus));
         els.modalStats.appendChild(chip('Ink Stains', state.inkTaintCount));
-        els.modalPrimary.textContent = isLast ? 'Play Again' : 'Next Folio';
+        els.modalPrimary.textContent = isLast ? 'Restart Codex' : 'Next Folio';
         els.modalPrimary.onclick = function () {
           controller.nextFolio();
         };
