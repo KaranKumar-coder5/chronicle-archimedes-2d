@@ -10,6 +10,8 @@
   var DIR_VECTORS = Levels.DIR_VECTORS;
   var GRAVITY_ORDER = Levels.GRAVITY_ORDER;
   var INK_PHASES = ['dormant', 'warning', 'active', 'fading'];
+  // Canvas-space angles: the artwork is drawn with its spout pointing East.
+  var DIR_ANGLE = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
 
   /**
    * Creates a fresh, deterministic game engine instance.
@@ -84,8 +86,9 @@
           x: p.x,
           y: p.y,
           dir: p.initialDir,
-          visualAngle: p.initialDir * (Math.PI / 2),
+          visualAngle: DIR_ANGLE[p.initialDir],
           spinTimer: 0,
+          spinPhase: 0,
           barrelParcel: null
         };
       });
@@ -461,11 +464,12 @@
 
       for (var j = 0; j < state.pumps.length; j++) {
         var pump = state.pumps[j];
-        var targetAngle = pump.dir * (Math.PI / 2);
+        var targetAngle = DIR_ANGLE[pump.dir];
         var diff = targetAngle - pump.visualAngle;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
         pump.visualAngle += diff * Math.min(1, dt * 16);
+        pump.spinPhase += dt * (pump.spinTimer > 0 ? 18 : 1.4);
         if (pump.spinTimer > 0) {
           pump.spinTimer = Math.max(0, pump.spinTimer - dt);
         }
